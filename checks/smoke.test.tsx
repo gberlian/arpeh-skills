@@ -1,31 +1,7 @@
 // @jsxImportSource jsx-ai
 import { expect, test } from "bun:test";
-import { createBgrun } from "bgrun";
 import { callLLM } from "jsx-ai";
 import { createAppRouter } from "tradjs";
-
-const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
-
-test.skipIf(process.platform !== "linux")("bgrun starts, reports, captures logs, and stops an isolated service", async () => {
-  const manager = createBgrun({ home: `${process.cwd()}/bgrun-data` });
-  const name = "test-service";
-  await Bun.write("worker.ts", `console.log("skill ready"); setInterval(() => {}, 1000);`);
-  await manager.start({ name, cwd: process.cwd(), command: `"${process.execPath}" worker.ts` });
-  try {
-    expect((await manager.list()).some(process => process.name === name)).toBe(true);
-    let logs: unknown;
-    for (let i = 0; i < 20; i++) {
-      logs = await manager.logs(name, { lines: 30 });
-      if (JSON.stringify(logs).includes("skill ready")) break;
-      await wait(50);
-    }
-    expect(JSON.stringify(logs)).toContain("skill ready");
-  } finally {
-    await manager.stop(name);
-    await manager.remove(name);
-  }
-  expect((await manager.list()).some(process => process.name === name)).toBe(false);
-}, 15_000);
 
 test("TradJS serves real JSX and gives the JSON route automatic HEAD and OPTIONS", async () => {
   const router = await createAppRouter({ appDir: `${process.cwd()}/app` });

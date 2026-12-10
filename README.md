@@ -4,7 +4,7 @@ Public [Agent Skills](https://agentskills.io/) for coding agents. Each skill sta
 
 | Skill | Use it for | Checked version |
 | --- | --- | --- |
-| [bgrun](skills/bgrun/SKILL.md) | Local background services, logs, and lifecycle management | 4.2.0 |
+| [bgrun](skills/bgrun/SKILL.md) | Local background services, logs, and lifecycle management (macOS and Linux) | 3.14.0 |
 | [tradjs](skills/tradjs/SKILL.md) | Bun web apps with server-rendered JSX and native navigation | 4.6.5 |
 | [jsx-ai](skills/jsx-ai/SKILL.md) | Structured model calls, streaming, and agent loops | 0.23.1 |
 
@@ -28,4 +28,4 @@ The public layout is `skills/<slug>/SKILL.md`. For a reproducible install, use a
 
 ## Verify the guides
 
-With Bun 1.4.2 or newer, run `bash checks/smoke.sh`. It checks a foreground bgrun command (and an isolated background-service lifecycle on Linux), real HTTP responses from a TradJS app, and a jsx-ai request with a fake provider response (no credentials needed).
+With Bun 1.4.2 or newer, run `bash checks/smoke.sh`. It checks an isolated bgrun background service (start, logs, restart, stop, delete), real HTTP responses from a TradJS app, and a jsx-ai request with a fake provider response (no credentials needed).

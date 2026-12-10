@@ -54,6 +54,23 @@ export function GET() {
 }
 ```
 
+## Client rendering
+
+The server HTML is not hydrated. To make something interactive, leave a container in the page and call `render(jsx, container)` from `tradjs/client` in the mount file. There are no hooks: keep state in ordinary variables and call your paint function again after every change.
+
+## Pitfalls
+
+- Changing a variable does not repaint. Call `render` again.
+- `render` owns its container: give it an empty element, not server markup you want to keep.
+- No `navigate` or `<Link>` exists. Use `<a href>` or `window.location.assign()`. State is lost on navigation; keep it in the URL, storage, cookies or the server.
+- No React: no `useState`, `useEffect` or React libraries.
+- Client components cannot be async. A server page must be `async` to render an async child.
+- Cleanup functions returned by a mount are never called. A mount that hangs delays first paint; a failed one stops those after it.
+- Import from `tradjs`, never the former name `melina`.
+- Only `page.css` is scoped to a page automatically; `style.css` is not.
+- Unsafe URLs, `srcdoc`, event-handler attribute strings and unsafe `style` URLs are dropped when rendering.
+- Dynamic server-rendered pages are sent `no-store`. In production `error.tsx` gets a generic message and `error.digest`; find the real error in the server log by that digest.
+
 ## Conventions
 
 - `layout.tsx` wraps child pages. The root layout should return a document and render `children`. `layout.client.tsx` runs before page mounts; keep initializers short because they can delay first paint. Mounts are recreated on navigation, and the framework does not invoke returned cleanup functions.

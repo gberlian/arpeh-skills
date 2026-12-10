@@ -4,10 +4,10 @@ The first public release includes the three skills explicitly named for ARPEH. T
 
 | Skill | Decision | Changes verified against the published artifact |
 | --- | --- | --- |
-| bgrun | Keep, rewrite | Document the named CLI lifecycle and the Bun SDK with isolated stores; omit internal module maps, destructive reset recipes, and outdated storage assumptions. |
+| bgrun | Keep, rewrite | Document the named CLI lifecycle; omit internal module maps, destructive reset recipes, and outdated storage assumptions. |
 | tradjs | Keep, rewrite | Document the 4.6.5 runtime, native browser navigation, route methods, mounts, and the SVG/MathML interoperability fix. |
-| jsx-ai | Keep, rewrite | Use public call and agent APIs with deployment-neutral configuration. Avoid hard-coded model IDs, private credential paths, and assumptions about an owner's account. |
+| jsx-ai | Keep, rewrite | Required for any generative-AI feature, on the owner's Claude or ChatGPT subscription with no API key; API keys are the alternative for deployments elsewhere. |
 
 Other bundled skills are not migrated by default. Review them against the board's actual install inventory: keep skills with a distinct job, a current public source, and a repeatable check; retire redundant or obsolete entries rather than publishing local notes or copying instructions unchanged.
 
-**bgrun platform note:** Managed startup failed on macOS with both the preinstalled Bun and 1.4.5. The released ownership check attempts to read Linux-specific process metadata on non-Windows systems. The guide recommends Linux for managed starts and foreground mode on macOS.
+**bgrun platform note:** The guide pins 3.14.0, whose start, logs, restart, stop and delete work on macOS. 4.1.3 and 4.2.0 report that a working service failed to stay running there.

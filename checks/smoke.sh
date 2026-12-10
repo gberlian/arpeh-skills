@@ -7,7 +7,7 @@ cp "$(dirname "$0")/smoke.test.tsx" "$dir/"
 cd "$dir"
 printf '{"private":true}\n' > package.json
 printf '{"compilerOptions":{"jsx":"react-jsx","jsxImportSource":"tradjs/client"}}\n' > tsconfig.json
-bun add --exact bgrun@4.2.0 tradjs@4.6.5 jsx-ai@0.23.1
+bun add --exact bgrun@3.14.0 tradjs@4.6.5 jsx-ai@0.23.1
 mkdir -p app/api/status
 cat > app/page.tsx <<'PAGE'
 export default function Page() {
@@ -29,5 +29,21 @@ export function GET() {
   return Response.json({ ok: true });
 }
 ROUTE
-BGRUN_HOME="$dir/bgrun-cli-data" bun run --bun bgrun inline -- bun -e 'console.log("bgrun foreground smoke OK")' | grep -Fx "bgrun foreground smoke OK"
+# bgrun: a full service lifecycle in a throwaway home, so real services are untouched.
+mkdir -p bgrun-home
+echo 'console.log("skill ready"); setInterval(() => {}, 1000)' > worker.ts
+b() { env -u BGRUN_DB HOME="$dir/bgrun-home" bun "$dir/node_modules/bgrun/dist/index.js" "$@"; }
+name=skill-smoke-$$
+trap 'b --delete "$name" >/dev/null 2>&1 || true; rm -rf "$dir"' EXIT
+b --name "$name" --directory "$dir" --command 'bun run worker.ts' >/dev/null
+sleep 2
+b --json | grep -q '"running"'
+b "$name" --logs --lines 5 | grep -q 'skill ready'
+b --restart "$name" >/dev/null
+sleep 2
+b --json | grep -q '"running"'
+b --stop "$name" >/dev/null
+b --delete "$name" >/dev/null
+if b --json | grep -q "$name"; then echo "bgrun did not delete the service"; exit 1; fi
+echo "bgrun lifecycle OK"
 bun test smoke.test.tsx
