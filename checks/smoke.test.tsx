@@ -68,3 +68,33 @@ test("jsx-ai turns JSX into a provider request and parses the response without a
     globalThis.fetch = original;
   }
 });
+
+test("jsx-ai sends a Claude Code login as documented, without an API key", async () => {
+  const original = globalThis.fetch;
+  const file = `${process.cwd()}/fake-credentials.json`;
+  await Bun.write(file, JSON.stringify({ claudeAiOauth: { accessToken: "fake-token", expiresAt: Date.now() + 3_600_000 } }));
+  process.env.JSX_AI_ANTHROPIC_AUTH = "claude-code";
+  process.env.JSX_AI_CLAUDE_CREDENTIALS = file;
+  let headers = new Headers();
+  globalThis.fetch = (async (_url, init) => {
+    headers = new Headers(init?.headers);
+    return Response.json({ content: [{ type: "text", text: "ok" }], stop_reason: "end_turn", usage: { input_tokens: 1, output_tokens: 1 } });
+  }) as typeof fetch;
+  try {
+    const result = await callLLM(<><system>Be brief.</system><message role="user">Hi</message></>,
+      { runtime: "api", provider: "anthropic", model: "claude-sonnet-5-5", apiKey: "claude-code-login", timeoutMs: 1000, retries: 0 });
+    expect(headers.get("authorization")).toBe("Bearer fake-token");
+    expect(headers.get("x-api-key")).toBeNull();
+    expect(result.text).toBe("ok");
+  } finally {
+    globalThis.fetch = original;
+    delete process.env.JSX_AI_ANTHROPIC_AUTH;
+    delete process.env.JSX_AI_CLAUDE_CREDENTIALS;
+  }
+});
+
+test("jsx-ai exports every function the guide names", async () => {
+  const api: Record<string, unknown> = await import("jsx-ai");
+  for (const name of ["callLLM", "callText", "streamLLM", "runAgent", "contextPrompt", "contextHistory", "appendTurnRecord", "toolRecord", "compactTurnRecords", "replaceContextSection", "parseContextFile", "renderContextFile", "isJsxAiError", "RateLimitError", "OverloadedError", "ContextLengthError", "RequestTimeoutError"])
+    expect(typeof api[name]).toBe("function");
+});
